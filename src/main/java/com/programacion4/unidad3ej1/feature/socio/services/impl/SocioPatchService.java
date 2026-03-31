@@ -6,10 +6,9 @@ import com.programacion4.unidad3ej1.feature.socio.mappers.SocioMapper;
 import com.programacion4.unidad3ej1.feature.socio.models.Socio;
 import com.programacion4.unidad3ej1.feature.socio.repositories.SocioRepository;
 import com.programacion4.unidad3ej1.feature.socio.services.interfaces.ISocioPatchService;
-import org.springframework.http.HttpStatus;
+import com.programacion4.unidad3ej1.shared.exception.NotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class SocioPatchService implements ISocioPatchService {
@@ -26,7 +25,7 @@ public class SocioPatchService implements ISocioPatchService {
     @Transactional
     public SocioResponseDto actualizarParcialmente(Long id, SocioPatchRequestDto dto) {
         Socio socio = socioRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Socio no encontrado"));
+                .orElseThrow(() -> new NotFoundException("Socio no encontrado"));
         socioMapper.patchEntityFromDto(dto, socio);
         Socio guardado = socioRepository.save(socio);
         return socioMapper.toResponseDto(guardado);

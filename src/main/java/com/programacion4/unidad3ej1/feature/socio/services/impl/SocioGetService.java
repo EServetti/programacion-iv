@@ -5,12 +5,11 @@ import com.programacion4.unidad3ej1.feature.socio.mappers.SocioMapper;
 import com.programacion4.unidad3ej1.feature.socio.models.Socio;
 import com.programacion4.unidad3ej1.feature.socio.repositories.SocioRepository;
 import com.programacion4.unidad3ej1.feature.socio.services.interfaces.ISocioGetService;
+import com.programacion4.unidad3ej1.shared.exception.NotFoundException;
 import java.util.List;
 import java.util.stream.StreamSupport;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class SocioGetService implements ISocioGetService {
@@ -35,7 +34,7 @@ public class SocioGetService implements ISocioGetService {
     @Transactional(readOnly = true)
     public SocioResponseDto obtenerPorId(Long id) {
         Socio socio = socioRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Socio no encontrado"));
+                .orElseThrow(() -> new NotFoundException("Socio no encontrado"));
         return socioMapper.toResponseDto(socio);
     }
 }
