@@ -1,5 +1,9 @@
 package com.programacion4.unidad3ej1.feature.producto.mappers;
 
+import com.programacion4.unidad3ej1.feature.categoria.dtos.response.CategoriaResponseDto;
+import com.programacion4.unidad3ej1.feature.categoria.mappers.CategoriaMapper;
+import com.programacion4.unidad3ej1.feature.categoria.models.Categoria;
+import com.programacion4.unidad3ej1.feature.categoria.services.interfaces.ICategoriaGetService;
 import com.programacion4.unidad3ej1.feature.producto.dtos.request.ProductoCreateRequestDto;
 import com.programacion4.unidad3ej1.feature.producto.dtos.request.ProductoPatchRequestDto;
 import com.programacion4.unidad3ej1.feature.producto.dtos.request.ProductoUpdateRequestDto;
@@ -12,6 +16,13 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class ProductoMapper {
+    CategoriaMapper categoriaMapper;
+    ICategoriaGetService categoriaGetService;
+
+    public ProductoMapper(CategoriaMapper categoriaMapper, ICategoriaGetService categoriaGetService) {
+        this.categoriaMapper = categoriaMapper;
+        this.categoriaGetService = categoriaGetService;
+    }
 
     public Producto toEntity (ProductoCreateRequestDto dto) {
         Producto producto = new Producto();
@@ -19,6 +30,7 @@ public class ProductoMapper {
         producto.setDescripcion(dto.getDescripcion());
         producto.setPrecio(dto.getPrecio());
         producto.setStock(dto.getStock());
+        producto.setIdCategoria(dto.getIdCategoria());
         producto.setEstaEliminado(dto.isEstaEliminado());
 
 
@@ -30,6 +42,7 @@ public class ProductoMapper {
         producto.setDescripcion(dto.getDescripcion());
         producto.setPrecio(dto.getPrecio());
         producto.setStock(dto.getStock());
+        producto.setIdCategoria(dto.getIdCategoria());
         producto.setEstaEliminado(dto.isEstaEliminado());
     }
 
@@ -49,6 +62,9 @@ public class ProductoMapper {
         if (dto.isEstaEliminado() != null)  {
             producto.setEstaEliminado(dto.isEstaEliminado());
         }
+        if (dto.getIdCategoria() != null) {
+            producto.setIdCategoria(dto.getIdCategoria());
+        }
     }
 
     public ProductoResponseDto toResponse (Producto producto) {
@@ -59,6 +75,10 @@ public class ProductoMapper {
         productoResponseDto.setPrecio(producto.getPrecio());
         productoResponseDto.setStock(producto.getStock());
         productoResponseDto.setEstaEliminado(producto.isEstaEliminado());
+
+        CategoriaResponseDto cat = categoriaGetService.obtenerPorId(producto.getIdCategoria());
+        Categoria categoria = categoriaMapper.toEntity(cat);
+        productoResponseDto.setCategoria(categoria);
 
         return  productoResponseDto;
     }

@@ -3,6 +3,7 @@ package com.programacion4.unidad3ej1.feature.producto.controllers;
 import com.programacion4.unidad3ej1.feature.producto.dtos.request.ProductoCreateRequestDto;
 import com.programacion4.unidad3ej1.feature.producto.dtos.response.ProductoResponseDto;
 import com.programacion4.unidad3ej1.feature.producto.services.interfaces.IProductoCreateService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,7 +21,7 @@ public class ProductoPostController {
     }
 
     @PostMapping
-    public ResponseEntity<ProductoResponseDto> create(@RequestBody ProductoCreateRequestDto productoCreateRequestDto) {
+    public ResponseEntity<ProductoResponseDto> create(@Valid @RequestBody ProductoCreateRequestDto productoCreateRequestDto) {
         ProductoResponseDto creado = productoCreateService.crear(productoCreateRequestDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(creado);
     }

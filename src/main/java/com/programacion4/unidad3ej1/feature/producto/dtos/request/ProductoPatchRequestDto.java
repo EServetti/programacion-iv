@@ -8,6 +8,7 @@ public class ProductoPatchRequestDto {
     private String descripcion;
     private Float precio;
     private Integer stock = 1;
+    private Long idCategoria;
     private Boolean estaEliminado = false;
 
     public String getNombre() {
@@ -22,31 +23,20 @@ public class ProductoPatchRequestDto {
         return descripcion;
     }
 
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
-
     public Float getPrecio() {
         return precio;
-    }
-
-    public void setPrecio(float precio) {
-        this.precio = precio;
     }
 
     public Integer getStock() {
         return stock;
     }
 
-    public void setStock(int stock) {
-        this.stock = stock;
+    public Long getIdCategoria() {
+        return idCategoria;
     }
 
     public Boolean isEstaEliminado() {
         return estaEliminado;
     }
 
-    public void setEstaEliminado(boolean estaEliminado) {
-        this.estaEliminado = estaEliminado;
-    }
 }

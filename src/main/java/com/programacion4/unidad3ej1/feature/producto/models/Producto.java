@@ -31,6 +31,8 @@ public class Producto {
     @Setter
     private int stock;
     @Setter
+    private Long idCategoria;
+    @Setter
     private boolean estaEliminado;
 
     public Producto() {

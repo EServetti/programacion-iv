@@ -1,17 +1,17 @@
 package com.programacion4.unidad3ej1.feature.producto.dtos.response;
 
+import com.programacion4.unidad3ej1.feature.categoria.models.Categoria;
+
 public class ProductoResponseDto {
     private Long id;
     private String nombre;
     private String descripcion;
     private float precio;
     private int stock;
+    private Categoria categoria;
     private boolean estaEliminado;
-    public ProductoResponseDto() {
-    }
 
-    public boolean isEstaEliminado() {
-        return estaEliminado;
+    public ProductoResponseDto() {
     }
 
     public void setEstaEliminado(boolean estaEliminado) {
@@ -34,27 +34,39 @@ public class ProductoResponseDto {
         this.nombre = nombre;
     }
 
-    public String getDescripcion() {
-        return descripcion;
-    }
-
     public void setDescripcion(String descripcion) {
         this.descripcion = descripcion;
-    }
-
-    public float getPrecio() {
-        return precio;
     }
 
     public void setPrecio(float precio) {
         this.precio = precio;
     }
 
+    public void setStock(int stock) {
+        this.stock = stock;
+    }
+
+    public void setCategoria(Categoria categoria) {
+        this.categoria = categoria;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public float getPrecio() {
+        return precio;
+    }
+
     public int getStock() {
         return stock;
     }
 
-    public void setStock(int stock) {
-        this.stock = stock;
+    public Categoria getCategoria() {
+        return categoria;
+    }
+
+    public boolean isEstaEliminado() {
+        return estaEliminado;
     }
 }

@@ -10,6 +10,8 @@ public class ProductoUpdateRequestDto {
     @NotNull(message = "Debes ingresar el precio del producto")
     private Float precio;
     private int stock = 1;
+    @NotNull(message = "Debes ingresar el id de categoria del producto")
+    private Long idCategoria;
     private boolean estaEliminado = false;
 
     public String getNombre() {
@@ -24,32 +26,20 @@ public class ProductoUpdateRequestDto {
         return descripcion;
     }
 
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
-
     public float getPrecio() {
         return precio;
-    }
-
-    public void setPrecio(float precio) {
-        this.precio = precio;
     }
 
     public int getStock() {
         return stock;
     }
 
-    public void setStock(int stock) {
-        this.stock = stock;
-    }
-
     public boolean isEstaEliminado() {
         return estaEliminado;
     }
 
-    public void setEstaEliminado(boolean estaEliminado) {
-        this.estaEliminado = estaEliminado;
+    public Long getIdCategoria() {
+        return idCategoria;
     }
 }
 

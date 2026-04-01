@@ -30,6 +30,8 @@ public class ProductoGetService implements IProductoGetService {
     public List<ProductoResponseDto> obtenerTodos() {
         return StreamSupport.stream(productoRepository.findAll().spliterator(), false)
                 .map(productoMapper::toResponse)
+                //Devolver solo productos no eliminados
+                .filter(p -> p.isEstaEliminado() == false)
                 .toList();
     }
 
@@ -38,6 +40,10 @@ public class ProductoGetService implements IProductoGetService {
     public ProductoResponseDto obtenerPorId(Long id) {
         Producto producto = productoRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Producto no encontrado"));
-        return productoMapper.toResponse(producto);
+        if (producto.isEstaEliminado() == false) {
+            return productoMapper.toResponse(producto);
+        } else {
+            throw new NotFoundException("Producto no encontrado");
+        }
     }
 }
