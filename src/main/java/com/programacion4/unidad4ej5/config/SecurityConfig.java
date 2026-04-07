@@ -14,7 +14,7 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/socios/**", "/h2-console/**").permitAll()
+                        .requestMatchers("/api/socios/**", "/h2-console/**", "/api/planes/**", "/api/pagos").permitAll()
                         .anyRequest().authenticated()
                 )
                 .httpBasic(Customizer.withDefaults());
