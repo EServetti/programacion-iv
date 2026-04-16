@@ -5,12 +5,16 @@ import com.programacion4.unidad5ej7.auth.dtos.request.RegisterRequestDto;
 import com.programacion4.unidad5ej7.auth.dtos.response.AuthResponseDto;
 import com.programacion4.unidad5ej7.auth.jwt.JwtProperties;
 import com.programacion4.unidad5ej7.auth.jwt.JwtService;
+import com.programacion4.unidad5ej7.auth.models.RefreshTokenEntity;
 import com.programacion4.unidad5ej7.auth.models.UserEntity;
 import com.programacion4.unidad5ej7.auth.models.UserRole;
+import com.programacion4.unidad5ej7.auth.repository.RefreshTokenRepository;
 import com.programacion4.unidad5ej7.auth.repository.UserRepository;
 import com.programacion4.unidad5ej7.config.exceptions.InvalidCredentialsException;
+import com.programacion4.unidad5ej7.config.exceptions.NotFoundException;
 import com.programacion4.unidad5ej7.config.exceptions.UserAlreadyExistsException;
 
+import io.jsonwebtoken.Claims;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -24,6 +28,10 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.AllArgsConstructor;
 import com.programacion4.unidad5ej7.auth.services.interfaces.IAuthService;
 
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+
 @Service
 @AllArgsConstructor
 public class AuthService implements IAuthService {
@@ -31,6 +39,7 @@ public class AuthService implements IAuthService {
 	private static final String TOKEN_TYPE_BEARER = "Bearer";
 
 	private final UserRepository userRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final AuthenticationManager authenticationManager;
 	private final JwtService jwtService;
@@ -73,15 +82,58 @@ public class AuthService implements IAuthService {
 			// Obtener los roles del usuario
 			var roles = principal.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
 
-			// Generar el token JWT
-			String accessToken = jwtService.generateToken(principal.getUsername(), roles);
+			// Generar el access token
+			String accessToken = jwtService.generateAccessToken(principal.getUsername(), roles);
 
-			// Devolver el token JWT
-			return new AuthResponseDto(accessToken, TOKEN_TYPE_BEARER, jwtProperties.expirationMs());
+            // Generar el refresh token
+            String refreshToken = jwtService.generateRefreshToken(principal.getUsername());
+
+			// Devolver ambos tokens
+			return new AuthResponseDto(accessToken, refreshToken, TOKEN_TYPE_BEARER, jwtProperties.accessTokenExpirationMs());
 
 			// Si las credenciales son inválidas, se lanza una excepción de tipo InvalidCredentialsException
 		} catch (BadCredentialsException e) {
 			throw new InvalidCredentialsException();
 		}
 	}
+
+    @Override
+    public AuthResponseDto refreshAccessToken(String refreshToken) {
+        RefreshTokenEntity storedToken = refreshTokenRepository.findByToken(refreshToken)
+                .orElseThrow(() -> new InvalidCredentialsException());
+
+        //Si el token expiró, se borra y devuelve una exepción
+        if(storedToken.getExpiryDate().isBefore(Instant.now())) {
+            refreshTokenRepository.delete(storedToken);
+            throw new InvalidCredentialsException();
+        }
+
+        //Validar que exista una firma de tipo en el token y que sea "refresh"
+        Optional<Claims> claims = jwtService.parseValidClaims(refreshToken);
+        if (claims.isEmpty()) {
+            throw new InvalidCredentialsException();
+        }
+
+        String type = claims.get().get("type", String.class);
+        if (!"refresh".equals(type)) {
+            throw new InvalidCredentialsException();
+        }
+
+        //Obtener roles del usuario
+        String username = claims.get().getSubject();
+        UserEntity user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
+
+        List<String> roles = List.of("ROLE_" + user.getRole().name());
+
+        //Generar nuevo access token
+        String newAccessToken = jwtService.generateAccessToken(username, roles);
+
+        return new AuthResponseDto(
+                newAccessToken,
+                refreshToken,
+                TOKEN_TYPE_BEARER,
+                jwtProperties.accessTokenExpirationMs()
+        );
+    }
 }

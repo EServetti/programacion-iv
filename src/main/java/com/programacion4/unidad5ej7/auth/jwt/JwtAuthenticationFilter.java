@@ -56,6 +56,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 		}
 
 		jwtService.parseValidClaims(token).ifPresent(claims -> {
+            // Rechazar si es refresh token
+            String type = claims.get("type", String.class);
+            if (!"access".equals(type)) {
+                return;
+            }
+
 			String username = claims.getSubject();
 			if (username == null || username.isBlank()) {
 				return;

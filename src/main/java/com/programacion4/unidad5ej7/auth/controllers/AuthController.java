@@ -1,6 +1,7 @@
 package com.programacion4.unidad5ej7.auth.controllers;
 
 import com.programacion4.unidad5ej7.auth.dtos.request.LoginRequestDto;
+import com.programacion4.unidad5ej7.auth.dtos.request.RefreshTokenRequestDto;
 import com.programacion4.unidad5ej7.auth.dtos.request.RegisterRequestDto;
 import com.programacion4.unidad5ej7.auth.dtos.response.AuthResponseDto;
 import com.programacion4.unidad5ej7.auth.services.impl.AuthService;
@@ -44,4 +45,11 @@ public class AuthController {
 		AuthResponseDto body = authService.login(request);
 		return ResponseEntity.ok(BaseResponse.ok(body, "Autenticación correcta"));
 	}
+
+    @PostMapping("/refresh")
+    public ResponseEntity<BaseResponse<AuthResponseDto>> refresh(@Valid @RequestBody RefreshTokenRequestDto request) {
+        AuthResponseDto response = authService.refreshAccessToken(request.refreshToken());
+
+        return ResponseEntity.ok(BaseResponse.ok(response, "Token renovado"));
+    }
 }

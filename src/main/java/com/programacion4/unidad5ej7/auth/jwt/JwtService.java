@@ -42,17 +42,36 @@ public class JwtService {
 		signingKey = Keys.hmacShaKeyFor(keyBytes);
 	}
 
-	public String generateToken(String username, Collection<String> roles) {
+    /**
+     * Genera token de acceso.
+     */
+	public String generateAccessToken(String username, Collection<String> roles) {
 		Instant now = Instant.now();
-		Instant expiry = now.plusMillis(properties.expirationMs());
+		Instant expiry = now.plusMillis(properties.accessTokenExpirationMs());
 		return Jwts.builder()
 				.subject(username)
 				.claim(JwtClaimNames.ROLES, List.copyOf(roles))
+                .claim(JwtClaimNames.TYPE, "access")
 				.issuedAt(Date.from(now))
 				.expiration(Date.from(expiry))
 				.signWith(signingKey, Jwts.SIG.HS256)
 				.compact();
 	}
+
+    /**
+     * Genera refresh token
+     */
+    public String generateRefreshToken(String username) {
+        Instant now = Instant.now();
+        Instant expiry = now.plusMillis(properties.refreshTokenExpirationMs());
+        return Jwts.builder()
+                .subject(username)
+                .claim(JwtClaimNames.TYPE, "refresh")
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(expiry))
+                .signWith(signingKey, Jwts.SIG.HS256)
+                .compact();
+    }
 
 	/**
 	 * Parsea y verifica firma y fechas. Ante cualquier {@link JwtException} devuelve vacío (sin relanzar ni loguear detalles).
